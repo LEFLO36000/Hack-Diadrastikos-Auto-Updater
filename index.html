@@ -19,6 +19,7 @@
     }
     .card {
       max-width: 700px;
+      width: 100%;
       padding: 40px;
       border: 1px solid #30363d;
       border-radius: 12px;
@@ -29,13 +30,119 @@
       font-size: 2rem;
       color: #ff7b72;
       letter-spacing: 1px;
-      margin: 0;
+      margin: 0 0 28px 0;
+    }
+    .btn {
+      background-color: #da3633;
+      color: #ffffff;
+      border: 1px solid #f85149;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .btn:hover {
+      background-color: #b62324;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    #code-section {
+      display: none;
+      margin-top: 24px;
+    }
+    input[type="password"] {
+      padding: 10px 14px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background-color: #0d1117;
+      color: #f0f6fc;
+      outline: none;
+      width: 220px;
+      margin-right: 8px;
+    }
+    input[type="password"]:focus {
+      border-color: #58a6ff;
+    }
+    #message {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      min-height: 1.2em;
+    }
+    .error { color: #ff7b72; }
+    .success { color: #3fb950; }
+    #secret-content {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid #238636;
+      background-color: rgba(35, 134, 54, 0.1);
+      border-radius: 8px;
+      color: #f0f6fc;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>INAPPROPRIATE CONTENT FOR NOT PLEKTANI MEMBERS</h1>
+
+    <button class="btn" id="access-btn" onclick="showCodeInput()">
+      ACCESS CLASSIFIED PLEKTANI FILES
+    </button>
+
+    <div id="code-section">
+      <input type="password" id="code-input" placeholder="Enter access code..." />
+      <button class="btn" onclick="checkCode()">UNLOCK</button>
+      <div id="message"></div>
+    </div>
+
+    <div id="secret-content">
+      <h2>ACCESS GRANTED</h2>
+      <p>Put your classified links or content here.</p>
+    </div>
   </div>
+
+  <script>
+    // Ο κωδικός δεν είναι γραμμένος σε απλό κείμενο - ελέγχεται μέσω SHA-256 hash
+    const STORED_HASH = "993c5166b8d8108f3e339879d8d6754c1ee9bd7d090a5a6115ea90b4a3942fb5";
+
+    function showCodeInput() {
+      document.getElementById("access-btn").style.display = "none";
+      document.getElementById("code-section").style.display = "block";
+      document.getElementById("code-input").focus();
+    }
+
+    document.getElementById("code-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") checkCode();
+    });
+
+    async function sha256(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function checkCode() {
+      const input = document.getElementById("code-input").value;
+      const msg = document.getElementById("message");
+      const hashedInput = await sha256(input);
+
+      if (hashedInput === STORED_HASH) {
+        msg.textContent = "Code accepted!";
+        msg.className = "success";
+        document.getElementById("code-section").style.display = "none";
+        document.getElementById("secret-content").style.display = "block";
+      } else {
+        msg.textContent = "ACCESS DENIED — Wrong code.";
+        msg.className = "error";
+      }
+    }
+  </script>
 </body>
 </html>
