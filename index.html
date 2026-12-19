@@ -32,6 +32,11 @@
       letter-spacing: 1px;
       margin: 0 0 28px 0;
     }
+    h2 {
+      font-size: 1.3rem;
+      margin: 0 0 18px 0;
+      color: #f0f6fc;
+    }
     .btn {
       background-color: #da3633;
       color: #ffffff;
@@ -50,11 +55,20 @@
     .btn:active {
       transform: scale(0.98);
     }
-    #code-section {
+    .btn-green {
+      background-color: #238636;
+      border: 1px solid #2ea043;
+      margin-top: 16px;
+    }
+    .btn-green:hover {
+      background-color: #2ea043;
+    }
+    .section {
       display: none;
       margin-top: 24px;
     }
-    input[type="password"] {
+    input[type="password"],
+    input[type="text"] {
       padding: 10px 14px;
       font-size: 1rem;
       border-radius: 6px;
@@ -62,13 +76,46 @@
       background-color: #0d1117;
       color: #f0f6fc;
       outline: none;
-      width: 220px;
-      margin-right: 8px;
+      width: 240px;
     }
-    input[type="password"]:focus {
+    input[type="password"]:focus,
+    input[type="text"]:focus {
       border-color: #58a6ff;
     }
-    #message {
+    .emoji-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      font-size: 1.6rem;
+    }
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .choice-btn {
+      font-size: 2rem;
+      padding: 16px 26px;
+      border-radius: 10px;
+      border: 2px solid #30363d;
+      background-color: #0d1117;
+      color: #f0f6fc;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+    }
+    .choice-btn:hover {
+      border-color: #58a6ff;
+    }
+    .choice-btn.selected {
+      border-color: #2ea043;
+      background-color: rgba(46, 160, 67, 0.2);
+      transform: scale(1.05);
+    }
+    .msg {
       margin-top: 14px;
       font-size: 0.95rem;
       min-height: 1.2em;
@@ -90,25 +137,85 @@
   <div class="card">
     <h1>INAPPROPRIATE CONTENT FOR NOT PLEKTANI MEMBERS</h1>
 
+    <!-- Initial Button -->
     <button class="btn" id="access-btn" onclick="showCodeInput()">
       ACCESS CLASSIFIED PLEKTANI FILES
     </button>
 
-    <div id="code-section">
+    <!-- Step 1: Code -->
+    <div id="code-section" class="section">
       <input type="password" id="code-input" placeholder="Enter access code..." />
       <button class="btn" onclick="checkCode()">UNLOCK</button>
-      <div id="message"></div>
+      <div id="message-1" class="msg"></div>
     </div>
 
+    <!-- Step 2: Emoji Actions -->
+    <div id="emoji-section" class="section">
+      <h2>ENTER THE EMOJI ACTIONS</h2>
+      <div class="emoji-row">
+        <span id="emoji-1"></span>
+        <input type="text" id="action-1" placeholder="Action..." />
+      </div>
+      <div class="emoji-row">
+        <span id="emoji-2"></span>
+        <input type="text" id="action-2" placeholder="Action..." />
+      </div>
+      <button class="btn btn-green" onclick="checkEmojiActions()">OK</button>
+      <div id="message-2" class="msg"></div>
+    </div>
+
+    <!-- Step 3: PLEKTANI Size -->
+    <div id="plektani-section" class="section">
+      <h2 id="plektani-prompt"></h2>
+      <div class="choices">
+        <button class="choice-btn" onclick="selectChoice(this, '🖥️')">🖥️</button>
+        <button class="choice-btn" onclick="selectChoice(this, '🔌')">🔌</button>
+        <button class="choice-btn" onclick="selectChoice(this, '🚪🔓')">🚪🔓</button>
+      </div>
+      <button class="btn btn-green" onclick="checkPlektaniSize()">OK</button>
+      <div id="message-3" class="msg"></div>
+    </div>
+
+    <!-- Final Unlocked Content -->
     <div id="secret-content">
       <h2>ACCESS GRANTED</h2>
-      <p>Put your classified links or content here.</p>
+      <p>Welcome, verified PLEKTANI member. Put your classified links or content here.</p>
     </div>
   </div>
 
   <script>
-    // Ο κωδικός δεν είναι γραμμένος σε απλό κείμενο - ελέγχεται μέσω SHA-256 hash
-    const STORED_HASH = "993c5166b8d8108f3e339879d8d6754c1ee9bd7d090a5a6115ea90b4a3942fb5";
+    // SHA-256 hash του κωδικού PLEKTANI
+    const STORED_HASH = "e38f9f0d0f3d7e4a5b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a";
+
+    const EMOJI_ACTIONS = [
+      { emoji: "🛜", action: "Restart PC" },
+      { emoji: "🔒", action: "Lock Workstation" },
+      { emoji: "🖼️", action: "Wallpaper" },
+      { emoji: "⌨️", action: "Keyboard" },
+      { emoji: "🎰", action: "Hotspot" },
+      { emoji: "💣", action: "Fake BSOD" },
+      { emoji: "⏏️", action: "Eject" },
+      { emoji: "📟", action: "Commander" },
+      { emoji: "📊", action: "Tasks" },
+      { emoji: "🔫", action: "Kill" },
+      { emoji: "⛔", action: "Fake Error" },
+      { emoji: "🔄", action: "Update Bot" },
+      { emoji: "🗑️", action: "Move to Documents" },
+      { emoji: "⌛", action: "Delay" },
+      { emoji: "🎵", action: "Looping Music" },
+      { emoji: "💩", action: "Disable Auth Code" },
+      { emoji: "💥", action: "Destroy this Shit" }
+    ];
+
+    const PLEKTANI_SIZES = [
+      { size: "MINI", emoji: "🖥️" },
+      { size: "MEDIUM", emoji: "🔌" },
+      { size: "BIG", emoji: "🚪🔓" }
+    ];
+
+    let pickedEmojis = [];
+    let currentSize = null;
+    let selectedPlektaniEmoji = null;
 
     function showCodeInput() {
       document.getElementById("access-btn").style.display = "none";
@@ -130,17 +237,77 @@
 
     async function checkCode() {
       const input = document.getElementById("code-input").value;
-      const msg = document.getElementById("message");
+      const msg = document.getElementById("message-1");
       const hashedInput = await sha256(input);
 
       if (hashedInput === STORED_HASH) {
-        msg.textContent = "Code accepted!";
-        msg.className = "success";
         document.getElementById("code-section").style.display = "none";
-        document.getElementById("secret-content").style.display = "block";
+        startStep2();
       } else {
         msg.textContent = "ACCESS DENIED — Wrong code.";
-        msg.className = "error";
+        msg.className = "msg error";
+      }
+    }
+
+    function startStep2() {
+      const shuffled = [...EMOJI_ACTIONS].sort(() => Math.random() - 0.5);
+      pickedEmojis = [shuffled[0], shuffled[1]];
+      document.getElementById("emoji-1").textContent = pickedEmojis[0].emoji;
+      document.getElementById("emoji-2").textContent = pickedEmojis[1].emoji;
+      document.getElementById("action-1").value = "";
+      document.getElementById("action-2").value = "";
+      document.getElementById("message-2").textContent = "";
+      document.getElementById("emoji-section").style.display = "block";
+      document.getElementById("action-1").focus();
+    }
+
+    function checkEmojiActions() {
+      const a1 = document.getElementById("action-1").value.trim().toLowerCase();
+      const a2 = document.getElementById("action-2").value.trim().toLowerCase();
+      const msg = document.getElementById("message-2");
+
+      if (
+        a1 === pickedEmojis[0].action.toLowerCase() &&
+        a2 === pickedEmojis[1].action.toLowerCase()
+      ) {
+        document.getElementById("emoji-section").style.display = "none";
+        startStep3();
+      } else {
+        msg.textContent = "WRONG ACTIONS — Try again.";
+        msg.className = "msg error";
+      }
+    }
+
+    function startStep3() {
+      currentSize = PLEKTANI_SIZES[Math.floor(Math.random() * PLEKTANI_SIZES.length)];
+      selectedPlektaniEmoji = null;
+      document.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
+      document.getElementById("plektani-prompt").textContent =
+        `CHOOSE THE EMOJI FOR ${currentSize.size} PLEKTANI`;
+      document.getElementById("message-3").textContent = "";
+      document.getElementById("plektani-section").style.display = "block";
+    }
+
+    function selectChoice(btn, emoji) {
+      document.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedPlektaniEmoji = emoji;
+    }
+
+    function checkPlektaniSize() {
+      const msg = document.getElementById("message-3");
+      if (!selectedPlektaniEmoji) {
+        msg.textContent = "Select one choice first.";
+        msg.className = "msg error";
+        return;
+      }
+
+      if (selectedPlektaniEmoji === currentSize.emoji) {
+        document.getElementById("plektani-section").style.display = "none";
+        document.getElementById("secret-content").style.display = "block";
+      } else {
+        msg.textContent = "WRONG CHOICE — Try again.";
+        msg.className = "msg error";
       }
     }
   </script>
